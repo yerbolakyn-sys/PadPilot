@@ -1,0 +1,11 @@
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+
+# Записи экрана и смонтированные ролики — большие файлы, в репозиторий не кладём
+Demo/*.mov
+Demo/*.mp4
+Demo/*.gif

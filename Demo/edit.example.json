@@ -1,0 +1,14 @@
+{
+  "source": "raw.mov",
+  "output": "padpilot.mp4",
+  "width": 1920,
+  "intro": { "title": "PadPilot", "subtitle": "Жесты тачпада MacBook + Grok", "duration": 2.6 },
+  "clips": [
+    { "start": 2.0,  "end": 9.0,  "caption": "Правый край — громкость, левый — яркость" },
+    { "start": 11.0, "end": 15.0, "caption": "Угол — закрыть вкладку" },
+    { "start": 17.0, "end": 22.0, "caption": "⌥ + «C» — открыть Claude" },
+    { "start": 24.0, "end": 34.0, "speed": 1.5, "caption": "⌥ + «?» — Grok объясняет выделенное" }
+  ],
+  "outro": { "title": "PadPilot", "subtitle": "Открытый код · xAI API", "duration": 3 },
+  "gif": { "path": "padpilot.gif", "width": 720, "fps": 12, "from": 2.6, "to": 14 }
+}
