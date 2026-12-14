@@ -86,13 +86,13 @@ final class GrokPanel {
     func openQuestion(context: String?, model: String, instructions: String) {
         reset()
         let c = conversation
-        c.title = "Спросить Grok"
+        c.title = L("Спросить Grok", "Ask Grok")
         c.symbol = "bubble.left.and.bubble.right"
         c.model = model
         c.isQuestionMode = true
         c.contextText = context ?? ""
-        c.contextLabel = context == nil ? nil : "Выделенный текст"
-        c.instructions = instructions + (context.map { "\n\nКонтекст — выделенный пользователем текст:\n\"\"\"\n\($0)\n\"\"\"" } ?? "")
+        c.contextLabel = context == nil ? nil : L("Выделенный текст", "Selected text")
+        c.instructions = instructions + (context.map { "\n\nContext — the text the user selected:\n\"\"\"\n\($0)\n\"\"\"" } ?? "")
         present(focus: true)
     }
 
@@ -131,7 +131,7 @@ final class GrokPanel {
     func copyAnswer() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(conversation.lastAnswer, forType: .string)
-        HUD.shared.show(symbol: "doc.on.doc", title: "Скопировано")
+        HUD.shared.show(symbol: "doc.on.doc", title: L("Скопировано", "Copied"))
     }
 
     // MARK: Внутреннее
@@ -237,7 +237,7 @@ struct GrokPanelView: View {
                         }
                         if let error = model.error { errorView(error) }
                         if model.isQuestionMode && model.turns.isEmpty {
-                            Text("Задайте вопрос — Grok ответит здесь.")
+                            Text(L("Задайте вопрос — Grok ответит здесь.", "Ask a question — Grok answers here."))
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                         Color.clear.frame(height: 1).id("bottom")
@@ -277,7 +277,7 @@ struct GrokPanelView: View {
                     .background(Circle().fill(Color.primary.opacity(0.08)))
             }
             .buttonStyle(.plain)
-            .help("Закрыть (Esc)")
+            .help(L("Закрыть (Esc)", "Close (Esc)"))
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
     }
@@ -298,7 +298,7 @@ struct GrokPanelView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
             } label: {
-                Label("\(label) · \(model.contextText.count) симв.", systemImage: "text.quote")
+                Label(L("\(label) · \(model.contextText.count) симв.", "\(label) · \(model.contextText.count) chars"), systemImage: "text.quote")
                     .font(.system(size: 11.5)).foregroundStyle(.secondary)
             }
         }
@@ -312,13 +312,13 @@ struct GrokPanelView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 if model.needsKey {
-                    Button("Открыть настройки Grok") {
+                    Button(L("Открыть настройки Grok", "Open Grok settings")) {
                         GrokPanel.shared.close()
                         SettingsWindowController.shared.show(pane: .grok)
                     }
                 }
                 if model.screenPermission {
-                    Button("Открыть «Запись экрана»") { ScreenGrab.openPermissionSettings() }
+                    Button(L("Открыть «Запись экрана»", "Open Screen Recording settings")) { ScreenGrab.openPermissionSettings() }
                 }
             }
         }
@@ -326,7 +326,7 @@ struct GrokPanelView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            TextField(model.turns.isEmpty ? "Спросите Grok…" : "Спросить ещё…", text: $model.draft)
+            TextField(model.turns.isEmpty ? L("Спросите Grok…", "Ask Grok…") : L("Спросить ещё…", "Ask a follow-up…"), text: $model.draft)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .focused($inputFocused)
@@ -336,10 +336,10 @@ struct GrokPanelView: View {
                 .onTapGesture { NSApp.windows.first { $0 is GrokPanelWindow }?.makeKey(); inputFocused = true }
             if !model.lastAnswer.isEmpty && !model.isStreaming {
                 Button { GrokPanel.shared.copyAnswer() } label: { Image(systemName: "doc.on.doc") }
-                    .help("Копировать ответ")
+                    .help(L("Копировать ответ", "Copy answer"))
                 if model.canReplace {
-                    Button("Заменить") { GrokPanel.shared.replaceSelection() }
-                        .help("Вставить ответ вместо выделенного текста")
+                    Button(L("Заменить", "Replace")) { GrokPanel.shared.replaceSelection() }
+                        .help(L("Вставить ответ вместо выделенного текста", "Paste the answer over the selected text"))
                 }
             }
         }
@@ -374,7 +374,7 @@ struct ThinkingDots: View {
                         .frame(width: 7, height: 7)
                         .opacity(0.3 + 0.7 * max(0, sin(t - Double(i) * 0.9)))
                 }
-                Text("Grok думает…").font(.callout).foregroundStyle(.secondary).padding(.leading, 4)
+                Text(L("Grok думает…", "Grok is thinking…")).font(.callout).foregroundStyle(.secondary).padding(.leading, 4)
             }
         }
     }

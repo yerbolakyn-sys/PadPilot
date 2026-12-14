@@ -19,6 +19,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
+            // --lang en|ru — язык снимков, --defaults — исходные настройки (файл настроек не трогаем)
+            if let l = args.firstIndex(of: "--lang"), l + 1 < args.count, let lang = AppLanguage(rawValue: args[l + 1]) {
+                Lang.overrideForSession(lang)
+            }
+            ConfigStore.shared.readOnly = true
+            MultitouchManager.shared.start() // чтобы на снимках был виден подключённый тачпад
+            // Процесс, запущенный из терминала, не наследует разрешение программы, — на снимках показываем обычное состояние.
+            Permissions.shared.showAsGranted()
+            if args.contains("--defaults") { ConfigStore.shared.settings = .defaults }
             Snapshot.renderAll(to: args[i + 1])
             NSApp.terminate(nil)
             return
@@ -107,43 +116,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         header.isEnabled = false
         menu.addItem(header)
 
-        let toggle = NSMenuItem(title: "Жесты включены", action: #selector(toggleEnabled), keyEquivalent: "")
+        let toggle = NSMenuItem(title: L("Жесты включены", "Gestures enabled"), action: #selector(toggleEnabled), keyEquivalent: "")
         toggle.state = store.settings.enabled ? .on : .off
         toggle.target = self
         menu.addItem(toggle)
 
         if !Permissions.shared.accessibility {
-            let warn = NSMenuItem(title: "⚠︎ Нужен доступ «Универсальный доступ»…",
+            let warn = NSMenuItem(title: L("⚠︎ Нужен доступ «Универсальный доступ»…", "⚠︎ Accessibility access needed…"),
                                   action: #selector(openAccessibility), keyEquivalent: "")
             warn.target = self
             menu.addItem(warn)
         }
         if !MultitouchManager.shared.isRunning {
-            let warn = NSMenuItem(title: "⚠︎ Тачпад не найден — перезапустить", action: #selector(restartTracking),
+            let warn = NSMenuItem(title: L("⚠︎ Тачпад не найден — перезапустить", "⚠︎ Trackpad not found — restart"), action: #selector(restartTracking),
                                   keyEquivalent: "")
             warn.target = self
             menu.addItem(warn)
         }
 
-        let last = NSMenuItem(title: "Последний рисунок: \(GestureEngine.shared.lastRecognition)",
+        let last = NSMenuItem(title: L("Последний рисунок: \(GestureEngine.shared.lastRecognition)", "Last drawing: \(GestureEngine.shared.lastRecognition)"),
                               action: nil, keyEquivalent: "")
         last.isEnabled = false
         menu.addItem(last)
 
         menu.addItem(.separator())
-        let ask = NSMenuItem(title: "Спросить Grok…", action: #selector(askGrok), keyEquivalent: "")
+        let ask = NSMenuItem(title: L("Спросить Grok…", "Ask Grok…"), action: #selector(askGrok), keyEquivalent: "")
         ask.target = self
         ask.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         menu.addItem(ask)
-        let demo = NSMenuItem(title: "Демо-режим для записи видео", action: #selector(toggleDemo), keyEquivalent: "")
+        let demo = NSMenuItem(title: L("Демо-режим для записи видео", "Demo mode for video recording"), action: #selector(toggleDemo), keyEquivalent: "")
         demo.state = DemoOverlay.shared.isOn ? .on : .off
         demo.target = self
         menu.addItem(demo)
-        let settings = NSMenuItem(title: "Настройки…", action: #selector(openSettings), keyEquivalent: ",")
+        let settings = NSMenuItem(title: L("Настройки…", "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Выйти из PadPilot", action: #selector(NSApplication.terminate(_:)),
+        menu.addItem(NSMenuItem(title: L("Выйти из PadPilot", "Quit PadPilot"), action: #selector(NSApplication.terminate(_:)),
                                 keyEquivalent: "q"))
     }
 
@@ -176,6 +185,8 @@ final class Permissions: ObservableObject {
             onChange?(value)
         }
     }
+
+    func showAsGranted() { accessibility = true }
 
     func requestAccessibility() {
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary

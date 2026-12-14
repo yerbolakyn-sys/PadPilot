@@ -26,39 +26,39 @@ struct ActionEditor: View {
 
         switch action.kind {
         case .openApp:
-            LabeledContent("Программа") {
+            LabeledContent(L("Программа", "App")) {
                 HStack(spacing: 8) {
                     if let icon = action.appIcon {
                         Image(nsImage: icon).resizable().frame(width: 20, height: 20)
                         Text(action.appName)
                     } else {
-                        Text("Не выбрана").foregroundStyle(.secondary)
+                        Text(L("Не выбрана", "None")).foregroundStyle(.secondary)
                     }
-                    Button("Выбрать…") { chooseApp() }
+                    Button(L("Выбрать…", "Choose…")) { chooseApp() }
                 }
             }
         case .openSettings:
-            Picker("Раздел", selection: $action.value) {
+            Picker(L("Раздел", "Pane"), selection: $action.value) {
                 ForEach(SystemPane.all) { pane in
                     Label(pane.title, systemImage: pane.symbol).tag(pane.id)
                 }
             }
         case .openURL:
-            TextField("Ссылка", text: $action.value, prompt: Text("https://example.com"))
+            TextField(L("Ссылка", "URL"), text: $action.value, prompt: Text("https://example.com"))
         case .runShortcut:
             ShortcutPicker(name: $action.value)
         case .keyboardShortcut:
-            LabeledContent("Сочетание") {
+            LabeledContent(L("Сочетание", "Keys")) {
                 KeyRecorder(keyCode: $action.keyCode, modifiers: $action.modifiers)
             }
         case .shellCommand:
-            TextField("Команда", text: $action.value, prompt: Text("open ~/Downloads"))
+            TextField(L("Команда", "Command"), text: $action.value, prompt: Text("open ~/Downloads"))
                 .font(.system(.body, design: .monospaced))
         case .grokPrompt:
-            TextField("Запрос для Grok", text: $action.value, prompt: Text("Например: сделай текст вежливее"),
+            TextField(L("Запрос для Grok", "Prompt for Grok"), text: $action.value, prompt: Text(L("Например: сделай текст вежливее", "For example: make it more polite")),
                       axis: .vertical)
                 .lineLimit(1...4)
-            Toggle("Заменить выделенный текст ответом", isOn: $action.replace)
+            Toggle(L("Заменить выделенный текст ответом", "Replace the selected text with the answer"), isOn: $action.replace)
             grokKeyHint
         case .grokExplain, .grokTranslate, .grokFix, .grokSummarize, .grokAsk, .grokScreen:
             grokKeyHint
@@ -71,9 +71,9 @@ struct ActionEditor: View {
     private var grokKeyHint: some View {
         if !GrokKeyState.shared.hasKey {
             HStack {
-                Label("Нужен ключ xAI API", systemImage: "key").foregroundStyle(.orange)
+                Label(L("Нужен ключ xAI API", "xAI API key needed"), systemImage: "key").foregroundStyle(.orange)
                 Spacer()
-                Button("Добавить…") { SettingsNavigation.shared.selection = .grok }
+                Button(L("Добавить…", "Add…")) { SettingsNavigation.shared.selection = .grok }
             }
             .font(.callout)
         }
@@ -91,8 +91,8 @@ struct ActionEditor: View {
 
     private func chooseApp() {
         let panel = NSOpenPanel()
-        panel.title = "Выберите программу"
-        panel.prompt = "Выбрать"
+        panel.title = L("Выберите программу", "Choose an app")
+        panel.prompt = L("Выбрать", "Choose")
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowsMultipleSelection = false
@@ -136,10 +136,10 @@ struct ShortcutPicker: View {
     var body: some View {
         Group {
             if list.names.isEmpty {
-                TextField("Быстрая команда", text: $name, prompt: Text("Название команды"))
+                TextField(L("Быстрая команда", "Shortcut"), text: $name, prompt: Text(L("Название команды", "Shortcut name")))
             } else {
-                Picker("Быстрая команда", selection: $name) {
-                    if name.isEmpty { Text("Выберите…").tag("") }
+                Picker(L("Быстрая команда", "Shortcut"), selection: $name) {
+                    if name.isEmpty { Text(L("Выберите…", "Choose…")).tag("") }
                     if !name.isEmpty, !list.names.contains(name) { Text(name).tag(name) }
                     ForEach(list.names, id: \.self) { Text($0).tag($0) }
                 }
@@ -170,8 +170,8 @@ struct KeyRecorder: View {
     }
 
     private var label: String {
-        if recording { return "Нажмите сочетание…" }
-        if keyCode < 0 { return "Записать сочетание" }
+        if recording { return L("Нажмите сочетание…", "Press keys…") }
+        if keyCode < 0 { return L("Записать сочетание", "Record shortcut") }
         return KeyNames.display(keyCode: keyCode, modifiers: modifiers)
     }
 

@@ -123,8 +123,8 @@ enum ScreenGrab {
         var errorDescription: String? {
             switch self {
             case .permission:
-                "Нужно разрешение «Запись экрана»: Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного звука → PadPilot."
-            case .failed(let text): "Не удалось сделать снимок экрана: \(text)"
+                L("Нужно разрешение «Запись экрана»: Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного звука → PadPilot.", "Screen Recording permission is needed: System Settings → Privacy & Security → Screen & System Audio Recording → PadPilot.")
+            case .failed(let text): L("Не удалось сделать снимок экрана: \(text)", "Couldn’t capture the screen: \(text)")
             }
         }
     }
@@ -160,7 +160,7 @@ enum ScreenGrab {
         }
         let displayID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
         guard let display = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first else {
-            throw GrabError.failed("дисплей не найден")
+            throw GrabError.failed(L("дисплей не найден", "display not found"))
         }
         let ownApps = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
         let filter = SCContentFilter(display: display, excludingApplications: ownApps, exceptingWindows: [])
@@ -209,33 +209,33 @@ enum GrokActions {
         switch action.kind {
         case .grokExplain:
             withText { ctx in
-                ask(title: "Объяснение", symbol: action.symbol, context: ctx, model: settings.grokFastModel,
-                    instructions: base + "Объясни присланный текст просто и по делу: что это значит, ключевые термины, контекст. Если это код или ошибка — объясни, что происходит и как исправить.")
+                ask(title: L("Объяснение", "Explanation"), symbol: action.symbol, context: ctx, model: settings.grokFastModel,
+                    instructions: base + "Explain the text simply and to the point: what it means, key terms, context. If it is code or an error, explain what is going on and how to fix it.")
             }
         case .grokTranslate:
             withText { ctx in
-                ask(title: "Перевод", symbol: action.symbol, context: ctx, model: settings.grokFastModel,
-                    instructions: "Ты переводчик. Если текст на языке «\(settings.grokLanguage)», переведи его на \(settings.grokSecondLanguage). Иначе переведи на \(settings.grokLanguage). Выведи только перевод, сохрани форматирование, без пояснений.",
+                ask(title: L("Перевод", "Translation"), symbol: action.symbol, context: ctx, model: settings.grokFastModel,
+                    instructions: "You are a translator. If the text is in \(settings.grokLanguage), translate it into \(settings.grokSecondLanguage). Otherwise translate it into \(settings.grokLanguage). Output only the translation, keep the formatting, no explanations.",
                     canReplace: true)
             }
         case .grokSummarize:
             withText { ctx in
-                ask(title: "Кратко", symbol: action.symbol, context: ctx, model: settings.grokFastModel,
-                    instructions: base + "Перескажи текст кратко: 3–6 пунктов списка с самым важным.")
+                ask(title: L("Кратко", "Summary"), symbol: action.symbol, context: ctx, model: settings.grokFastModel,
+                    instructions: base + "Summarize the text as 3–6 bullet points with the most important parts.")
             }
         case .grokFix:
-            replaceInPlace(title: "Исправляю текст…",
-                           instructions: "Исправь орфографию, грамматику и пунктуацию в тексте. Сохрани язык, смысл, тон и форматирование. Выведи только исправленный текст — без кавычек и пояснений.")
+            replaceInPlace(title: L("Исправляю текст…", "Fixing text…"),
+                           instructions: "Fix spelling, grammar and punctuation in the text. Keep its language, meaning, tone and formatting. Output only the corrected text, without quotes or explanations.")
         case .grokPrompt:
             let prompt = action.value.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !prompt.isEmpty else { return }
             if action.replace {
-                replaceInPlace(title: "Grok работает…",
-                               instructions: "Выполни инструкцию пользователя над присланным текстом и выведи только результат, без пояснений. Инструкция: \(prompt)")
+                replaceInPlace(title: L("Grok работает…", "Grok is working…"),
+                               instructions: "Apply the user's instruction to the text and output only the result, without explanations. Instruction: \(prompt)")
             } else {
                 withText(allowEmpty: true) { ctx in
                     ask(title: prompt, symbol: action.symbol, context: ctx, model: settings.grokFastModel,
-                        instructions: base + "Инструкция пользователя: \(prompt)", canReplace: true)
+                        instructions: base + "User instruction: \(prompt)", canReplace: true)
                 }
             }
         case .grokAsk:
@@ -250,13 +250,13 @@ enum GrokActions {
     }
 
     private static var base: String {
-        "Ты — Grok внутри PadPilot, помощника для macOS. Отвечай на языке «\(settings.grokLanguage)», если пользователь не попросил иначе. Будь кратким и конкретным, используй Markdown (списки, **жирный**, `код`). "
+        "You are Grok inside PadPilot, a macOS assistant. Answer in \(settings.grokLanguage) unless the user asks otherwise. Be brief and specific, use Markdown (lists, **bold**, `code`). "
     }
 
     private static func withText(allowEmpty: Bool = false, _ body: @escaping (TextContext.Captured?) -> Void) {
         TextContext.capture { ctx in
             if ctx == nil && !allowEmpty {
-                HUD.shared.show(symbol: "text.cursor", title: "Выделите текст")
+                HUD.shared.show(symbol: "text.cursor", title: L("Выделите текст", "Select some text first"))
                 return
             }
             body(ctx)
@@ -268,10 +268,10 @@ enum GrokActions {
         let text = context?.text ?? ""
         GrokPanel.shared.start(
             title: title, symbol: symbol,
-            contextLabel: context.map { $0.source == .selection ? "Выделенный текст" : "Из буфера обмена" },
+            contextLabel: context.map { $0.source == .selection ? L("Выделенный текст", "Selected text") : L("Из буфера обмена", "From clipboard") },
             contextText: text,
             model: model, instructions: instructions,
-            firstMessage: GrokMessage(role: .user, text: text.isEmpty ? "(пусто)" : text),
+            firstMessage: GrokMessage(role: .user, text: text.isEmpty ? L("(пусто)", "(empty)") : text),
             canReplace: canReplace && context?.source == .selection)
     }
 
@@ -279,7 +279,7 @@ enum GrokActions {
     private static func replaceInPlace(title: String, instructions: String) {
         TextContext.capture(allowClipboard: false) { ctx in
             guard let ctx, ctx.source == .selection else {
-                HUD.shared.show(symbol: "text.cursor", title: "Выделите текст")
+                HUD.shared.show(symbol: "text.cursor", title: L("Выделите текст", "Select some text first"))
                 return
             }
             HUD.shared.show(symbol: "sparkles", title: title, sticky: true)
@@ -289,9 +289,9 @@ enum GrokActions {
                 switch result {
                 case .success(let output):
                     let cleaned = output.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !cleaned.isEmpty else { HUD.shared.show(symbol: "exclamationmark.triangle", title: "Пустой ответ"); return }
+                    guard !cleaned.isEmpty else { HUD.shared.show(symbol: "exclamationmark.triangle", title: L("Пустой ответ", "Empty answer")); return }
                     TextContext.paste(cleaned)
-                    HUD.shared.show(symbol: "checkmark.circle.fill", title: cleaned == ctx.text ? "Ошибок нет" : "Готово")
+                    HUD.shared.show(symbol: "checkmark.circle.fill", title: cleaned == ctx.text ? L("Ошибок нет", "No mistakes found") : L("Готово", "Done"))
                 case .failure(let error):
                     HUD.shared.hide()
                     GrokPanel.shared.showError(title: "Grok", message: error.localizedDescription,
@@ -310,15 +310,15 @@ enum GrokActions {
                 let shot = try await ScreenGrab.capture(rect, on: screen)
                 ScreenHighlight.shared.flash(rect)
                 GrokPanel.shared.start(
-                    title: "Что на экране", symbol: "viewfinder",
-                    contextLabel: "Обведённая область", contextText: "", contextImage: shot.image,
+                    title: L("Что на экране", "On screen"), symbol: "viewfinder",
+                    contextLabel: L("Обведённая область", "Circled area"), contextText: "", contextImage: shot.image,
                     model: settings.grokModel,
-                    instructions: base + "Пользователь обвёл часть экрана и хочет понять, что там. Опиши и объясни главное. Если это ошибка — объясни причину и как исправить. Если текст на другом языке — переведи. Если это график или таблица — дай выводы.",
-                    firstMessage: GrokMessage(role: .user, text: "Что здесь и что мне с этим делать?", imageBase64: shot.base64),
+                    instructions: base + "The user circled part of the screen and wants to understand it. Describe and explain the main point. If it is an error, explain the cause and the fix. If the text is in another language, translate it. If it is a chart or table, give the takeaways.",
+                    firstMessage: GrokMessage(role: .user, text: "What is this, and what should I do with it?", imageBase64: shot.base64),
                     canReplace: false)
             } catch {
                 let permission = (error as? ScreenGrab.GrabError).map { if case .permission = $0 { true } else { false } } ?? false
-                GrokPanel.shared.showError(title: "Обвести и спросить", message: error.localizedDescription,
+                GrokPanel.shared.showError(title: L("Обвести и спросить", "Circle and ask"), message: error.localizedDescription,
                                            needsKey: false, screenPermission: permission)
             }
         }

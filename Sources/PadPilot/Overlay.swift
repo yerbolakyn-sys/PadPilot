@@ -175,7 +175,7 @@ struct DrawingOverlayView: View {
             HStack(spacing: 8) {
                 switch model.state {
                 case .drawing:
-                    Text("Рисуйте…").foregroundStyle(.secondary)
+                    Text(L("Рисуйте…", "Draw…")).foregroundStyle(.secondary)
                 case .matched:
                     if let icon = model.icon {
                         Image(nsImage: icon).resizable().frame(width: 22, height: 22)
@@ -185,7 +185,7 @@ struct DrawingOverlayView: View {
                     Text(model.title)
                 case .failed:
                     Image(systemName: "questionmark.circle")
-                    Text("Жест не распознан")
+                    Text(L("Жест не распознан", "Gesture not recognized"))
                 }
             }
             .font(.system(size: 14, weight: .semibold))

@@ -7,7 +7,7 @@ Tap a corner, slide along an edge, or draw a letter with one finger. The trackpa
 
 PadPilot is a native macOS menu-bar app (Swift, SwiftUI). It reads raw touches from the built-in trackpad, recognizes one-finger gestures in the corners, along the edges and as drawn shapes, and runs the action you assigned. Two or more fingers always go to macOS untouched, so the system gestures keep working.
 
-> The interface is in Russian for now. English localization is next on the list.
+The interface is in English and Russian (it follows the system language, or pick one in Settings → General).
 
 ## Grok gestures
 
@@ -105,7 +105,7 @@ Settings are stored in `~/Library/Application Support/PadPilot/settings.json`.
 
 - It relies on private frameworks (MultitouchSupport, DisplayServices), so it cannot be sandboxed or shipped on the Mac App Store.
 - Builds are not notarized yet, so build it from source.
-- The UI is in Russian; the Grok response language can be changed in Settings.
+- Grok answers in the language set in Settings → Grok (any language Grok speaks).
 
 ## License
 

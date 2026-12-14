@@ -6,14 +6,14 @@ import QuartzCore
 enum GrokSelfTest {
     static func run() async {
         let s = ConfigStore.shared.settings
-        print("== PadPilot: проверка Grok ==")
-        guard GrokKeychain.hasKey else { print("Нет ключа в Связке ключей"); return }
+        print("== PadPilot: Grok self-test ==")
+        guard GrokKeychain.hasKey else { print("No API key in the Keychain"); return }
 
         // 1. Модели
         do {
             let models = try await GrokClient.shared.listModels()
             print("[models] \(models.count): \(models.joined(separator: ", "))")
-        } catch { print("[models] ОШИБКА: \(error.localizedDescription)") }
+        } catch { print("[models] ERROR: \(error.localizedDescription)") }
 
         // 2. Сырой поток: какие события присылает сервер
         do {
@@ -37,20 +37,20 @@ enum GrokSelfTest {
                     other.append(String(line.prefix(120)))
                 }
             }
-            print("[sse] события: \(types.joined(separator: " → "))")
-            if !other.isEmpty { print("[sse] прочее: \(other)") }
-        } catch { print("[sse] ОШИБКА: \(error.localizedDescription)") }
+            print("[sse] events: \(types.joined(separator: " → "))")
+            if !other.isEmpty { print("[sse] other: \(other)") }
+        } catch { print("[sse] ERROR: \(error.localizedDescription)") }
 
         // 3. Скорость моделей через обычный путь приложения
         for model in [s.grokFastModel, s.grokModel] {
             await timed(model: model, label: "text",
-                        messages: [GrokMessage(role: .user, text: "Объясни в одном предложении, что такое трекпад.")])
+                        messages: [GrokMessage(role: .user, text: "Explain in one sentence what a trackpad is.")])
         }
 
         // 4. Картинка в base64 (как у жеста «обведи и спроси»)
         if let b64 = testImageBase64() {
             await timed(model: s.grokModel, label: "image",
-                        messages: [GrokMessage(role: .user, text: "Какое число и какое слово на картинке? Ответь коротко.",
+                        messages: [GrokMessage(role: .user, text: "Which number and which word are in the picture? Answer briefly.",
                                                imageBase64: b64)])
         }
 
@@ -61,30 +61,30 @@ enum GrokSelfTest {
             let json = try await GrokClient.shared.respond(
                 model: s.grokModel,
                 instructions: NLConfigurator.instructions(settings: s, appNames: apps.keys.sorted()),
-                messages: [GrokMessage(role: .user, text: "удержание левого нижнего угла — открыть Safari, нижний край — масштаб")],
+                messages: [GrokMessage(role: .user, text: "hold the bottom-left corner to open Safari, bottom edge zooms")],
                 jsonSchema: (name: "padpilot_changes", schema: NLConfigurator.schema))
             let parsed = try NLConfigurator.parse(json, apps: apps)
-            print(String(format: "[nl] %.1f с · %@", CACurrentMediaTime() - t0, parsed.summary))
+            print(String(format: "[nl] %.1f s · %@", CACurrentMediaTime() - t0, parsed.summary))
             for p in parsed.proposals { print("   • \(p.target): \(p.detail)\(p.problem.map { " ⚠︎ \($0)" } ?? "")") }
-        } catch { print("[nl] ОШИБКА: \(error.localizedDescription)") }
-        print("== готово ==")
+        } catch { print("[nl] ERROR: \(error.localizedDescription)") }
+        print("== done ==")
     }
 
     private static func timed(model: String, label: String, messages: [GrokMessage]) async {
         let t0 = CACurrentMediaTime()
         var first: Double?
         let result: Result<String, Error> = await withCheckedContinuation { cont in
-            GrokClient.shared.stream(model: model, instructions: "Отвечай по‑русски.", messages: messages,
+            GrokClient.shared.stream(model: model, instructions: "Answer in English.", messages: messages,
                                      onDelta: { _ in if first == nil { first = CACurrentMediaTime() - t0 } },
                                      completion: { cont.resume(returning: $0) })
         }
         let total = CACurrentMediaTime() - t0
         switch result {
         case .success(let text):
-            print(String(format: "[%@] %@ · первый токен %.1f с · всего %.1f с · %@", label, model,
+            print(String(format: "[%@] %@ · first token %.1f s · total %.1f s · %@", label, model,
                          first ?? -1, total, String(text.prefix(160)).replacingOccurrences(of: "\n", with: " ")))
         case .failure(let error):
-            print("[\(label)] \(model) ОШИБКА: \(error.localizedDescription)")
+            print("[\(label)] \(model) ERROR: \(error.localizedDescription)")
         }
     }
 

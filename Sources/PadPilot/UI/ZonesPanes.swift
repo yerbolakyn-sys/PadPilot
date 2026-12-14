@@ -8,6 +8,8 @@ struct CornersPane: View {
     @EnvironmentObject var store: ConfigStore
     @State private var selected: Corner = .topRight
 
+    private var hold: String { String(format: "%.1f", store.settings.holdDuration) }
+
     var body: some View {
         Form {
             Section {
@@ -15,14 +17,16 @@ struct CornersPane: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
             } footer: {
-                Text("Выберите угол на схеме. Короткое касание одним пальцем — «Касание», палец задержан на \(String(format: "%.1f", store.settings.holdDuration)) с — «Удержание».")
+                Text(L("Выберите угол на схеме. Короткое касание одним пальцем — «Касание», палец задержан на \(hold) с — «Удержание».",
+                       "Pick a corner on the diagram. A quick one-finger touch is a “Tap”; keeping the finger down for \(hold) s is a “Hold”."))
                     .font(.callout).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section(selected.title) {
-                ActionEditor(title: "Касание", action: binding(\.tap))
-                ActionEditor(title: "Удержание", action: binding(\.hold))
+                ActionEditor(title: L("Касание", "Tap"), action: binding(\.tap))
+                ActionEditor(title: L("Удержание", "Hold"), action: binding(\.hold))
             }
         }
         .formStyle(.grouped)
@@ -113,8 +117,9 @@ struct EdgesPane: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
             } footer: {
-                Text("Проведите одним пальцем вдоль края тачпада — курсор при этом стоит на месте. Громкость и яркость работают как ползунок: верх тачпада — максимум, низ — минимум.")
+                Text(L("Проведите одним пальцем вдоль края тачпада — курсор при этом стоит на месте. Громкость и яркость работают как ползунок: верх тачпада — максимум, низ — минимум.", "Slide one finger along an edge of the trackpad — the pointer stays put. Volume and brightness work like a slider: the top of the trackpad is maximum, the bottom is minimum."))
                     .font(.callout).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -126,7 +131,7 @@ struct EdgesPane: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: config.mode.symbol).foregroundStyle(.secondary).frame(width: 18)
-                        Text("Действие")
+                        Text(L("Действие", "Action"))
                     }
                 }
 
@@ -134,8 +139,8 @@ struct EdgesPane: View {
                     ActionEditor(title: selected.positiveTitle, action: actionBinding(\.positive))
                     ActionEditor(title: selected.negativeTitle, action: actionBinding(\.negative))
                 } else if config.mode.isAbsolute {
-                    LabeledContent(selected.isVertical ? "Верх края" : "Правый конец") { Text("100 %").foregroundStyle(.secondary) }
-                    LabeledContent(selected.isVertical ? "Низ края" : "Левый конец") { Text("0 %").foregroundStyle(.secondary) }
+                    LabeledContent(selected.isVertical ? L("Верх края", "Top of edge") : L("Правый конец", "Right end")) { Text("100 %").foregroundStyle(.secondary) }
+                    LabeledContent(selected.isVertical ? L("Низ края", "Bottom of edge") : L("Левый конец", "Left end")) { Text("0 %").foregroundStyle(.secondary) }
                 } else if config.mode != .none {
                     let pair = config.actions
                     LabeledContent(selected.positiveTitle) { Text(pair.positive.title).foregroundStyle(.secondary) }
@@ -143,8 +148,8 @@ struct EdgesPane: View {
                 }
             }
 
-            Section("Чувствительность") {
-                ValueSlider(title: "Ширина краёв", value: $store.settings.edgeWidth,
+            Section(L("Чувствительность", "Sensitivity")) {
+                ValueSlider(title: L("Ширина краёв", "Edge width"), value: $store.settings.edgeWidth,
                             range: 0.04...0.12, step: 0.01) { "\(Int(($0 * 100).rounded())) %" }
             }
         }

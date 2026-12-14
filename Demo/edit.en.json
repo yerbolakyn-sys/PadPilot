@@ -1,0 +1,170 @@
+{
+  "source": "raw1.mov",
+  "output": "padpilot-en.mp4",
+  "width": 1920,
+  "intro": {
+    "title": "PadPilot",
+    "subtitle": "MacBook trackpad gestures, with Grok built in",
+    "duration": 2.6
+  },
+  "clips": [
+    {
+      "start": 2.0,
+      "end": 9.0,
+      "speed": 1.3,
+      "captionAt": [
+        0.5,
+        0.1
+      ],
+      "caption": "Right edge — volume: top 100 %, bottom 0 %",
+      "crop": [
+        0,
+        0,
+        0.918
+      ]
+    },
+    {
+      "start": 9.6,
+      "end": 15.2,
+      "speed": 1.3,
+      "captionAt": [
+        0.5,
+        0.1
+      ],
+      "caption": "Left edge — display brightness",
+      "crop": [
+        0,
+        0,
+        0.918
+      ]
+    },
+    {
+      "start": 16.8,
+      "end": 20.2,
+      "captionAt": [
+        0.5,
+        0.12
+      ],
+      "caption": "Top edge — switch tabs",
+      "crop": [
+        0,
+        0,
+        0.918
+      ]
+    },
+    {
+      "source": "raw2.mov",
+      "start": 13.0,
+      "end": 16.6,
+      "captionAt": [
+        0.5,
+        0.12
+      ],
+      "caption": "⌥ + draw “S” — open Safari",
+      "crop": [
+        0,
+        0,
+        0.918
+      ]
+    },
+    {
+      "source": "raw2.mov",
+      "start": 18.6,
+      "end": 23.4,
+      "captionAt": [
+        0.5,
+        0.12
+      ],
+      "caption": "Corner: tap closes the window, hold quits the app",
+      "crop": [
+        0,
+        0,
+        0.918
+      ]
+    },
+    {
+      "start": 20.6,
+      "end": 25.6,
+      "speed": 1.6,
+      "crop": [
+        0,
+        0.14,
+        0.778
+      ],
+      "captionAt": [
+        0.72,
+        0.09
+      ],
+      "caption": "Select some text…"
+    },
+    {
+      "start": 25.6,
+      "end": 31.8,
+      "crop": [
+        0,
+        0.14,
+        0.778
+      ],
+      "captionAt": [
+        0.72,
+        0.09
+      ],
+      "caption": "⌥ + draw “?” — Grok explains it"
+    },
+    {
+      "start": 33.0,
+      "end": 37.6,
+      "crop": [
+        0,
+        0.14,
+        0.778
+      ],
+      "captionAt": [
+        0.72,
+        0.09
+      ],
+      "caption": "⌥ + draw “G” — ask Grok"
+    },
+    {
+      "start": 37.6,
+      "end": 42.6,
+      "speed": 2,
+      "crop": [
+        0,
+        0.14,
+        0.778
+      ],
+      "captionAt": [
+        0.72,
+        0.09
+      ],
+      "caption": "⌥ + draw “G” — ask Grok"
+    },
+    {
+      "start": 42.6,
+      "end": 45.4,
+      "crop": [
+        0,
+        0.14,
+        0.778
+      ],
+      "captionAt": [
+        0.72,
+        0.09
+      ],
+      "caption": "⌥ + draw “G” — ask Grok"
+    }
+  ],
+  "outro": {
+    "title": "PadPilot",
+    "subtitle": "Open source · built on the xAI API",
+    "duration": 3
+  },
+  "gif": {
+    "path": "padpilot-en.gif",
+    "width": 640,
+    "fps": 10,
+    "from": 24.1,
+    "to": 33.4
+  }
+}

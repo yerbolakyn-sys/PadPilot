@@ -10,17 +10,18 @@ struct DrawingPane: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Рисование жестов", isOn: $store.settings.drawingEnabled)
-                Picker("Удерживать клавишу", selection: $store.settings.drawingModifier) {
+                Toggle(L("Рисование жестов", "Drawn gestures"), isOn: $store.settings.drawingEnabled)
+                Picker(L("Удерживать клавишу", "Hold key"), selection: $store.settings.drawingModifier) {
                     ForEach(DrawModifier.allCases) { Text($0.title).tag($0) }
                 }
             } footer: {
-                Text("Удерживайте \(store.settings.drawingModifier.short) и нарисуйте фигуру одним пальцем на тачпаде, затем отпустите палец. Пока вы рисуете, курсор не двигается.")
+                Text(L("Удерживайте \(store.settings.drawingModifier.short) и нарисуйте фигуру одним пальцем на тачпаде, затем отпустите палец. Пока вы рисуете, курсор не двигается.", "Hold \(store.settings.drawingModifier.short) and draw a shape with one finger on the trackpad, then lift the finger. The pointer stays still while you draw."))
                     .font(.callout).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Section("Жесты") {
+            Section(L("Жесты", "Gestures")) {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(store.settings.gestures) { g in
                         GestureCard(gesture: g)
@@ -32,10 +33,10 @@ struct DrawingPane: View {
                 .padding(.vertical, 6)
             }
 
-            Section("Распознавание") {
-                ValueSlider(title: "Строгость", value: $store.settings.recognitionThreshold,
+            Section(L("Распознавание", "Recognition")) {
+                ValueSlider(title: L("Строгость", "Strictness"), value: $store.settings.recognitionThreshold,
                             range: 0.6...0.9, step: 0.01) { "\(Int(($0 * 100).rounded())) %" }
-                LabeledContent("Последний рисунок", value: engine.lastRecognition)
+                LabeledContent(L("Последний рисунок", "Last drawing"), value: engine.lastRecognition)
             }
         }
         .formStyle(.grouped)
@@ -63,7 +64,7 @@ struct GestureCard: View {
             StrokeCanvas(points: gesture.previewPoints, color: .accentColor, lineWidth: 3.5)
                 .frame(width: 64, height: 54)
                 .padding(.top, 6)
-            Text(gesture.name.isEmpty ? "Без названия" : gesture.name)
+            Text(gesture.name.isEmpty ? L("Без названия", "Untitled") : gesture.name)
                 .font(.system(size: 13, weight: .semibold))
                 .lineLimit(1)
             HStack(spacing: 5) {
@@ -94,7 +95,7 @@ struct AddGestureCard: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Color.accentColor.opacity(0.14)))
                 .foregroundStyle(Color.accentColor)
-            Text("Новый жест").font(.system(size: 13, weight: .medium))
+            Text(L("Новый жест", "New gesture")).font(.system(size: 13, weight: .medium))
         }
         .frame(maxWidth: .infinity, minHeight: 130)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -125,14 +126,14 @@ struct GestureEditor: View {
         VStack(spacing: 0) {
             Form {
                 Section {
-                    TextField("Название", text: $draft.name, prompt: Text("Например, Claude"))
-                    Toggle("Жест включён", isOn: $draft.enabled)
+                    TextField(L("Название", "Name"), text: $draft.name, prompt: Text(L("Например, Claude", "For example, Claude")))
+                    Toggle(L("Жест включён", "Gesture enabled"), isOn: $draft.enabled)
                 }
 
-                Section("Фигура") {
-                    Picker("Фигура", selection: $source) {
-                        Text("Из библиотеки").tag(Source.library)
-                        Text("Нарисовать свою").tag(Source.custom)
+                Section(L("Фигура", "Shape")) {
+                    Picker(L("Фигура", "Shape"), selection: $source) {
+                        Text(L("Из библиотеки", "From library")).tag(Source.library)
+                        Text(L("Нарисовать свою", "Draw your own")).tag(Source.custom)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -149,8 +150,8 @@ struct GestureEditor: View {
                     }
                 }
 
-                Section("Действие") {
-                    ActionEditor(title: "Что сделать", action: $draft.action)
+                Section(L("Действие", "Action")) {
+                    ActionEditor(title: L("Что сделать", "Do"), action: $draft.action)
                 }
             }
             .formStyle(.grouped)
@@ -158,18 +159,18 @@ struct GestureEditor: View {
             Divider()
             HStack {
                 if !isNew {
-                    Button("Удалить жест", role: .destructive) {
+                    Button(L("Удалить жест", "Delete gesture"), role: .destructive) {
                         onDelete()
                         dismiss()
                     }
                 }
                 Spacer()
-                Button("Отменить") { dismiss() }
+                Button(L("Отменить", "Cancel")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Сохранить") {
+                Button(L("Сохранить", "Save")) {
                     var g = draft
                     if g.name.trimmingCharacters(in: .whitespaces).isEmpty {
-                        g.name = g.action.kind == .openApp ? g.action.appName : (g.builtin ?? "Жест")
+                        g.name = g.action.kind == .openApp ? g.action.appName : (g.builtin ?? L("Жест", "Gesture"))
                     }
                     if source == .library { g.samples = [] } else { g.builtin = nil }
                     onSave(g)
@@ -217,7 +218,7 @@ struct GestureEditor: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { draft.builtin = shape.id }
-        .help(usedBy.map { "Уже используется жестом «\($0.name)»" } ?? shape.name)
+        .help(usedBy.map { L("Уже используется жестом «\($0.name)»", "Already used by “\($0.name)”") } ?? shape.name)
     }
 
     @ViewBuilder
@@ -236,7 +237,7 @@ struct GestureEditor: View {
                 } else {
                     VStack(spacing: 6) {
                         Image(systemName: "hand.draw").font(.system(size: 28)).foregroundStyle(.secondary)
-                        Text("Удерживайте \(store.settings.drawingModifier.short) и нарисуйте фигуру на тачпаде")
+                        Text(L("Удерживайте \(store.settings.drawingModifier.short) и нарисуйте фигуру на тачпаде", "Hold \(store.settings.drawingModifier.short) and draw the shape on the trackpad"))
                             .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                     .padding()
@@ -254,7 +255,7 @@ struct GestureEditor: View {
                 Spacer()
                 Text(sampleHint).font(.caption).foregroundStyle(.secondary)
                 if !draft.samples.isEmpty {
-                    Button("Очистить") { draft.samples.removeAll() }
+                    Button(L("Очистить", "Clear")) { draft.samples.removeAll() }
                 }
             }
         }
@@ -263,9 +264,9 @@ struct GestureEditor: View {
 
     private var sampleHint: String {
         switch draft.samples.count {
-        case 0: "Нарисуйте 2–3 раза"
-        case 1: "Ещё 1–2 раза — точнее"
-        default: "Образцов: \(draft.samples.count)"
+        case 0: L("Нарисуйте 2–3 раза", "Draw it 2–3 times")
+        case 1: L("Ещё 1–2 раза — точнее", "1–2 more for better accuracy")
+        default: L("Образцов: \(draft.samples.count)", "Samples: \(draft.samples.count)")
         }
     }
 }

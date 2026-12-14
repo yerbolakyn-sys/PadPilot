@@ -25,44 +25,44 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .none: "Нет действия"
-        case .closeWindow: "Закрыть окно"
-        case .quitApp: "Завершить программу"
-        case .minimize: "Свернуть окно"
-        case .fullscreen: "Полный экран"
-        case .hideApp: "Скрыть программу"
+        case .none: L("Нет действия", "No action")
+        case .closeWindow: L("Закрыть окно", "Close window")
+        case .quitApp: L("Завершить программу", "Quit app")
+        case .minimize: L("Свернуть окно", "Minimize window")
+        case .fullscreen: L("Полный экран", "Full screen")
+        case .hideApp: L("Скрыть программу", "Hide app")
         case .missionControl: "Mission Control"
-        case .appWindows: "Окна программы"
-        case .showDesktop: "Показать рабочий стол"
+        case .appWindows: L("Окна программы", "App windows")
+        case .showDesktop: L("Показать рабочий стол", "Show desktop")
         case .spotlight: "Spotlight"
-        case .screenshot: "Снимок области экрана"
-        case .screenshotTool: "Панель снимков экрана"
-        case .lockScreen: "Заблокировать экран"
-        case .spaceLeft: "Рабочий стол слева"
-        case .spaceRight: "Рабочий стол справа"
-        case .nextTab: "Следующая вкладка"
-        case .previousTab: "Предыдущая вкладка"
-        case .playPause: "Пауза / воспроизведение"
-        case .nextTrack: "Следующий трек"
-        case .previousTrack: "Предыдущий трек"
-        case .volumeUp: "Громче"
-        case .volumeDown: "Тише"
-        case .mute: "Выключить звук"
-        case .brightnessUp: "Ярче"
-        case .brightnessDown: "Темнее"
-        case .openApp: "Открыть программу…"
-        case .openSettings: "Открыть настройки…"
-        case .openURL: "Открыть ссылку…"
-        case .runShortcut: "Быстрая команда…"
-        case .keyboardShortcut: "Сочетание клавиш…"
-        case .shellCommand: "Команда терминала…"
-        case .grokExplain: "Grok: объяснить"
-        case .grokTranslate: "Grok: перевести"
-        case .grokFix: "Grok: исправить текст"
-        case .grokSummarize: "Grok: кратко пересказать"
-        case .grokPrompt: "Grok: свой запрос…"
-        case .grokAsk: "Grok: задать вопрос"
-        case .grokScreen: "Grok: обвести и спросить"
+        case .screenshot: L("Снимок области экрана", "Screenshot of area")
+        case .screenshotTool: L("Панель снимков экрана", "Screenshot toolbar")
+        case .lockScreen: L("Заблокировать экран", "Lock screen")
+        case .spaceLeft: L("Рабочий стол слева", "Space on the left")
+        case .spaceRight: L("Рабочий стол справа", "Space on the right")
+        case .nextTab: L("Следующая вкладка", "Next tab")
+        case .previousTab: L("Предыдущая вкладка", "Previous tab")
+        case .playPause: L("Пауза / воспроизведение", "Play / pause")
+        case .nextTrack: L("Следующий трек", "Next track")
+        case .previousTrack: L("Предыдущий трек", "Previous track")
+        case .volumeUp: L("Громче", "Volume up")
+        case .volumeDown: L("Тише", "Volume down")
+        case .mute: L("Выключить звук", "Mute")
+        case .brightnessUp: L("Ярче", "Brighter")
+        case .brightnessDown: L("Темнее", "Dimmer")
+        case .openApp: L("Открыть программу…", "Open app…")
+        case .openSettings: L("Открыть настройки…", "Open settings…")
+        case .openURL: L("Открыть ссылку…", "Open URL…")
+        case .runShortcut: L("Быстрая команда…", "Shortcut…")
+        case .keyboardShortcut: L("Сочетание клавиш…", "Key combination…")
+        case .shellCommand: L("Команда терминала…", "Shell command…")
+        case .grokExplain: L("Grok: объяснить", "Grok: explain")
+        case .grokTranslate: L("Grok: перевести", "Grok: translate")
+        case .grokFix: L("Grok: исправить текст", "Grok: fix text")
+        case .grokSummarize: L("Grok: кратко пересказать", "Grok: summarize")
+        case .grokPrompt: L("Grok: свой запрос…", "Grok: custom prompt…")
+        case .grokAsk: L("Grok: задать вопрос", "Grok: ask a question")
+        case .grokScreen: L("Grok: обвести и спросить", "Grok: circle and ask")
         }
     }
 
@@ -117,11 +117,11 @@ enum ActionGroup: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .grok: "Grok"
-        case .windows: "Окна"
-        case .system: "Система"
-        case .media: "Звук, яркость, музыка"
-        case .open: "Открыть"
-        case .advanced: "Дополнительно"
+        case .windows: L("Окна", "Windows")
+        case .system: L("Система", "System")
+        case .media: L("Звук, яркость, музыка", "Sound, brightness, music")
+        case .open: L("Открыть", "Open")
+        case .advanced: L("Дополнительно", "Advanced")
         }
     }
 
@@ -169,21 +169,23 @@ struct Action: Codable, Equatable {
     var isNone: Bool { kind == .none }
 
     var appName: String {
-        let name = FileManager.default.displayName(atPath: value)
+        // По-русски — локализованное имя («Заметки»), по-английски — имя файла (Notes).
+        let name = Lang.isRussian ? FileManager.default.displayName(atPath: value)
+            : (value as NSString).lastPathComponent
         return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
     }
 
     /// Человекочитаемое описание для интерфейса и подсказок.
     var title: String {
         switch kind {
-        case .openApp: value.isEmpty ? "Открыть программу" : "Открыть \(appName)"
-        case .openSettings: SystemPane.find(value)?.title ?? "Системные настройки"
-        case .openURL: value.isEmpty ? "Открыть ссылку" : (URL(string: value)?.host ?? value)
-        case .runShortcut: value.isEmpty ? "Быстрая команда" : "«\(value)»"
-        case .keyboardShortcut: keyCode < 0 ? "Сочетание клавиш" : KeyNames.display(keyCode: keyCode, modifiers: modifiers)
-        case .shellCommand: "Команда терминала"
+        case .openApp: value.isEmpty ? L("Открыть программу", "Open app") : L("Открыть \(appName)", "Open \(appName)")
+        case .openSettings: SystemPane.find(value)?.title ?? L("Системные настройки", "System Settings")
+        case .openURL: value.isEmpty ? L("Открыть ссылку", "Open URL") : (URL(string: value)?.host ?? value)
+        case .runShortcut: value.isEmpty ? L("Быстрая команда", "Shortcut") : "«\(value)»"
+        case .keyboardShortcut: keyCode < 0 ? L("Сочетание клавиш", "Key combination") : KeyNames.display(keyCode: keyCode, modifiers: modifiers)
+        case .shellCommand: L("Команда терминала", "Shell command")
         case .grokPrompt:
-            value.isEmpty ? "Grok: свой запрос" : "Grok: «\(value.count > 28 ? String(value.prefix(28)) + "…" : value)»"
+            value.isEmpty ? L("Grok: свой запрос", "Grok: custom prompt") : "Grok: «\(value.count > 28 ? String(value.prefix(28)) + "…" : value)»"
         default: kind.title.replacingOccurrences(of: "…", with: "")
         }
     }
@@ -208,28 +210,28 @@ struct SystemPane: Identifiable, Hashable {
     let symbol: String
 
     static let all: [SystemPane] = [
-        SystemPane(id: "", title: "Системные настройки", symbol: "gearshape"),
+        SystemPane(id: "", title: L("Системные настройки", "System Settings"), symbol: "gearshape"),
         SystemPane(id: "com.apple.wifi-settings-extension", title: "Wi‑Fi", symbol: "wifi"),
         SystemPane(id: "com.apple.BluetoothSettings", title: "Bluetooth", symbol: "dot.radiowaves.left.and.right"),
-        SystemPane(id: "com.apple.Network-Settings.extension", title: "Сеть", symbol: "network"),
-        SystemPane(id: "com.apple.Sound-Settings.extension", title: "Звук", symbol: "speaker.wave.2"),
-        SystemPane(id: "com.apple.Displays-Settings.extension", title: "Дисплеи", symbol: "display"),
-        SystemPane(id: "com.apple.Battery-Settings.extension", title: "Аккумулятор", symbol: "battery.75percent"),
-        SystemPane(id: "com.apple.Trackpad-Settings.extension", title: "Трекпад", symbol: "rectangle.and.hand.point.up.left"),
-        SystemPane(id: "com.apple.Keyboard-Settings.extension", title: "Клавиатура", symbol: "keyboard"),
-        SystemPane(id: "com.apple.Notifications-Settings.extension", title: "Уведомления", symbol: "bell.badge"),
-        SystemPane(id: "com.apple.Focus-Settings.extension", title: "Фокусирование", symbol: "moon"),
-        SystemPane(id: "com.apple.Appearance-Settings.extension", title: "Оформление", symbol: "circle.lefthalf.filled"),
-        SystemPane(id: "com.apple.Wallpaper-Settings.extension", title: "Обои", symbol: "photo"),
-        SystemPane(id: "com.apple.Desktop-Settings.extension", title: "Рабочий стол и Dock", symbol: "dock.rectangle"),
-        SystemPane(id: "com.apple.ControlCenter-Settings.extension", title: "Пункт управления", symbol: "switch.2"),
-        SystemPane(id: "com.apple.settings.PrivacySecurity.extension", title: "Конфиденциальность и безопасность", symbol: "hand.raised"),
-        SystemPane(id: "com.apple.Accessibility-Settings.extension", title: "Универсальный доступ", symbol: "accessibility"),
-        SystemPane(id: "com.apple.Users-Groups-Settings.extension", title: "Пользователи и группы", symbol: "person.2"),
-        SystemPane(id: "com.apple.systempreferences.GeneralSettings", title: "Основные", symbol: "gear"),
-        SystemPane(id: "com.apple.Software-Update-Settings.extension", title: "Обновление ПО", symbol: "arrow.triangle.2.circlepath"),
-        SystemPane(id: "com.apple.settings.Storage", title: "Хранилище", symbol: "internaldrive"),
-        SystemPane(id: "com.apple.Print-Scan-Settings.extension", title: "Принтеры и сканеры", symbol: "printer"),
+        SystemPane(id: "com.apple.Network-Settings.extension", title: L("Сеть", "Network"), symbol: "network"),
+        SystemPane(id: "com.apple.Sound-Settings.extension", title: L("Звук", "Sound"), symbol: "speaker.wave.2"),
+        SystemPane(id: "com.apple.Displays-Settings.extension", title: L("Дисплеи", "Displays"), symbol: "display"),
+        SystemPane(id: "com.apple.Battery-Settings.extension", title: L("Аккумулятор", "Battery"), symbol: "battery.75percent"),
+        SystemPane(id: "com.apple.Trackpad-Settings.extension", title: L("Трекпад", "Trackpad"), symbol: "rectangle.and.hand.point.up.left"),
+        SystemPane(id: "com.apple.Keyboard-Settings.extension", title: L("Клавиатура", "Keyboard"), symbol: "keyboard"),
+        SystemPane(id: "com.apple.Notifications-Settings.extension", title: L("Уведомления", "Notifications"), symbol: "bell.badge"),
+        SystemPane(id: "com.apple.Focus-Settings.extension", title: L("Фокусирование", "Focus"), symbol: "moon"),
+        SystemPane(id: "com.apple.Appearance-Settings.extension", title: L("Оформление", "Appearance"), symbol: "circle.lefthalf.filled"),
+        SystemPane(id: "com.apple.Wallpaper-Settings.extension", title: L("Обои", "Wallpaper"), symbol: "photo"),
+        SystemPane(id: "com.apple.Desktop-Settings.extension", title: L("Рабочий стол и Dock", "Desktop & Dock"), symbol: "dock.rectangle"),
+        SystemPane(id: "com.apple.ControlCenter-Settings.extension", title: L("Пункт управления", "Control Center"), symbol: "switch.2"),
+        SystemPane(id: "com.apple.settings.PrivacySecurity.extension", title: L("Конфиденциальность и безопасность", "Privacy & Security"), symbol: "hand.raised"),
+        SystemPane(id: "com.apple.Accessibility-Settings.extension", title: L("Универсальный доступ", "Accessibility"), symbol: "accessibility"),
+        SystemPane(id: "com.apple.Users-Groups-Settings.extension", title: L("Пользователи и группы", "Users & Groups"), symbol: "person.2"),
+        SystemPane(id: "com.apple.systempreferences.GeneralSettings", title: L("Основные", "General"), symbol: "gear"),
+        SystemPane(id: "com.apple.Software-Update-Settings.extension", title: L("Обновление ПО", "Software Update"), symbol: "arrow.triangle.2.circlepath"),
+        SystemPane(id: "com.apple.settings.Storage", title: L("Хранилище", "Storage"), symbol: "internaldrive"),
+        SystemPane(id: "com.apple.Print-Scan-Settings.extension", title: L("Принтеры и сканеры", "Printers & Scanners"), symbol: "printer"),
     ]
 
     static func find(_ id: String) -> SystemPane? { all.first { $0.id == id } }
@@ -245,10 +247,10 @@ enum Corner: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .topLeft: "Левый верхний угол"
-        case .topRight: "Правый верхний угол"
-        case .bottomLeft: "Левый нижний угол"
-        case .bottomRight: "Правый нижний угол"
+        case .topLeft: L("Левый верхний угол", "Top-left corner")
+        case .topRight: L("Правый верхний угол", "Top-right corner")
+        case .bottomLeft: L("Левый нижний угол", "Bottom-left corner")
+        case .bottomRight: L("Правый нижний угол", "Bottom-right corner")
         }
     }
 }
@@ -292,15 +294,15 @@ enum Edge: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .left: "Левый край"
-        case .right: "Правый край"
-        case .top: "Верхний край"
-        case .bottom: "Нижний край"
+        case .left: L("Левый край", "Left edge")
+        case .right: L("Правый край", "Right edge")
+        case .top: L("Верхний край", "Top edge")
+        case .bottom: L("Нижний край", "Bottom edge")
         }
     }
 
-    var positiveTitle: String { isVertical ? "Вверх" : "Вправо" }
-    var negativeTitle: String { isVertical ? "Вниз" : "Влево" }
+    var positiveTitle: String { isVertical ? L("Вверх", "Up") : L("Вправо", "Right") }
+    var negativeTitle: String { isVertical ? L("Вниз", "Down") : L("Влево", "Left") }
 }
 
 enum EdgeMode: String, Codable, CaseIterable, Identifiable {
@@ -314,14 +316,14 @@ enum EdgeMode: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .none: "Нет действия"
-        case .volume: "Громкость"
-        case .brightness: "Яркость экрана"
-        case .tabs: "Переключение вкладок"
-        case .tracks: "Треки"
-        case .spaces: "Рабочие столы"
-        case .zoom: "Масштаб (⌘+ / ⌘−)"
-        case .custom: "Свои действия"
+        case .none: L("Нет действия", "No action")
+        case .volume: L("Громкость", "Volume")
+        case .brightness: L("Яркость экрана", "Display brightness")
+        case .tabs: L("Переключение вкладок", "Switch tabs")
+        case .tracks: L("Треки", "Tracks")
+        case .spaces: L("Рабочие столы", "Spaces")
+        case .zoom: L("Масштаб (⌘+ / ⌘−)", "Zoom (⌘+ / ⌘−)")
+        case .custom: L("Свои действия", "Custom actions")
         }
     }
 
@@ -473,8 +475,8 @@ struct AppSettings: Codable, Equatable {
     // Grok
     var grokModel = "grok-4.7"
     var grokFastModel = "grok-4.20-0309-non-reasoning"
-    var grokLanguage = "русский"
-    var grokSecondLanguage = "английский"
+    var grokLanguage = L("русский", "English")
+    var grokSecondLanguage = L("английский", "Spanish")
     /// Версия схемы настроек — для добавления новых жестов существующим пользователям.
     var version = 2
 
@@ -482,11 +484,11 @@ struct AppSettings: Codable, Equatable {
 
     static var grokGestures: [DrawGesture] {
         [
-            DrawGesture(name: "Объяснить", builtin: "question", action: Action(.grokExplain)),
-            DrawGesture(name: "Перевести", builtin: "T", action: Action(.grokTranslate)),
-            DrawGesture(name: "Исправить", builtin: "check", action: Action(.grokFix)),
-            DrawGesture(name: "Обвести и спросить", builtin: "O", action: Action(.grokScreen)),
-            DrawGesture(name: "Спросить Grok", builtin: "G", action: Action(.grokAsk)),
+            DrawGesture(name: L("Объяснить", "Explain"), builtin: "question", action: Action(.grokExplain)),
+            DrawGesture(name: L("Перевести", "Translate"), builtin: "T", action: Action(.grokTranslate)),
+            DrawGesture(name: L("Исправить", "Fix"), builtin: "check", action: Action(.grokFix)),
+            DrawGesture(name: L("Обвести и спросить", "Circle and ask"), builtin: "O", action: Action(.grokScreen)),
+            DrawGesture(name: L("Спросить Grok", "Ask Grok"), builtin: "G", action: Action(.grokAsk)),
         ]
     }
 
@@ -505,8 +507,8 @@ struct AppSettings: Codable, Equatable {
         s.gestures = [
             DrawGesture(name: "Claude", builtin: "C", action: app("/Applications/Claude.app")),
             DrawGesture(name: "Safari", builtin: "S", action: app("/Applications/Safari.app")),
-            DrawGesture(name: "Заметки", builtin: "N", action: app("/System/Applications/Notes.app")),
-            DrawGesture(name: "Музыка", builtin: "M", action: app("/System/Applications/Music.app")),
+            DrawGesture(name: L("Заметки", "Notes"), builtin: "N", action: app("/System/Applications/Notes.app")),
+            DrawGesture(name: L("Музыка", "Music"), builtin: "M", action: app("/System/Applications/Music.app")),
         ] + grokGestures
         s.corners.topLeft.hold = Action(.grokAsk)
         return s
@@ -553,11 +555,13 @@ final class ConfigStore: ObservableObject {
     static let shared = ConfigStore()
 
     @Published var settings: AppSettings {
-        didSet { if settings != oldValue { scheduleSave() } }
+        didSet { if settings != oldValue, !readOnly { scheduleSave() } }
     }
 
     let fileURL: URL
     let isFirstLaunch: Bool
+    /// Режим снимков интерфейса: ничего не записывать на диск.
+    var readOnly = false
     private var saveWork: DispatchWorkItem?
 
     private init() {
@@ -584,6 +588,7 @@ final class ConfigStore: ObservableObject {
     }
 
     func save() {
+        guard !readOnly else { return }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(settings) else { return }

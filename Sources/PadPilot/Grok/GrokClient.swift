@@ -56,25 +56,25 @@ enum GrokError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noKey:
-            return "Добавьте ключ xAI API в настройках PadPilot → Grok."
+            return L("Добавьте ключ xAI API в настройках PadPilot → Grok.", "Add an xAI API key in PadPilot Settings → Grok.")
         case .http(let code, let body):
             let lower = body.lowercased()
             if code == 401 || lower.contains("incorrect api key") || lower.contains("invalid api key") {
-                return "Неверный ключ API. Проверьте его в настройках → Grok."
+                return L("Неверный ключ API. Проверьте его в настройках → Grok.", "Invalid API key. Check it in Settings → Grok.")
             }
             if code == 402 || lower.contains("credit") || lower.contains("billing") || lower.contains("spending limit") {
-                return "На счёте xAI закончились кредиты. Пополните баланс на console.x.ai."
+                return L("На счёте xAI закончились кредиты. Пополните баланс на console.x.ai.", "Your xAI account is out of credits. Top up at console.x.ai.")
             }
             if code == 404 || lower.contains("model not found") || lower.contains("does not exist") {
-                return "Модель не найдена. Выберите другую в настройках → Grok."
+                return L("Модель не найдена. Выберите другую в настройках → Grok.", "Model not found. Pick another one in Settings → Grok.")
             }
-            if code == 429 { return "Слишком много запросов. Подождите немного." }
+            if code == 429 { return L("Слишком много запросов. Подождите немного.", "Too many requests. Wait a moment.") }
             let short = body.count > 220 ? String(body.prefix(220)) + "…" : body
-            return "Ошибка xAI API (\(code)): \(short)"
+            return L("Ошибка xAI API (\(code)): \(short)", "xAI API error (\(code)): \(short)")
         case .badResponse:
-            return "Не удалось разобрать ответ Grok."
+            return L("Не удалось разобрать ответ Grok.", "Couldn’t read Grok’s response.")
         case .network(let text):
-            return "Нет связи с xAI: \(text)"
+            return L("Нет связи с xAI: \(text)", "Can’t reach xAI: \(text)")
         }
     }
 }

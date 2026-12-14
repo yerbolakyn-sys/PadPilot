@@ -7,12 +7,12 @@ enum Pane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "Основные"
+        case .general: L("Основные", "General")
         case .grok: "Grok"
-        case .corners: "Углы"
-        case .edges: "Края"
-        case .drawing: "Рисование"
-        case .help: "Как пользоваться"
+        case .corners: L("Углы", "Corners")
+        case .edges: L("Края", "Edges")
+        case .drawing: L("Рисование", "Drawing")
+        case .help: L("Как пользоваться", "How to use")
         }
     }
 
@@ -46,9 +46,14 @@ final class SettingsNavigation: ObservableObject {
 
 struct SettingsRootView: View {
     @ObservedObject private var nav = SettingsNavigation.shared
+    @ObservedObject private var lang = Lang.shared
     private var selection: Pane? { nav.selection }
 
     var body: some View {
+        content.id(lang.choice) // смена языка — перестраиваем окно целиком
+    }
+
+    private var content: some View {
         NavigationSplitView {
             List(selection: $nav.selection) {
                 Section {
@@ -108,8 +113,8 @@ struct SidebarHeader: View {
     }
 
     private var statusText: String {
-        if !permissions.accessibility { return "Нужен доступ" }
-        return store.settings.enabled ? "Жесты работают" : "Выключено"
+        if !permissions.accessibility { return L("Нужен доступ", "Access needed") }
+        return store.settings.enabled ? L("Жесты работают", "Gestures active") : L("Выключено", "Off")
     }
 }
 
@@ -170,21 +175,23 @@ enum Snapshot {
             render(SettingsWindowController.rootView(pane: pane), size: NSSize(width: 820, height: 620),
                    to: url.appendingPathComponent("pane-\(pane.rawValue).png"))
         }
-        var g = ConfigStore.shared.settings.gestures.first ?? DrawGesture(name: "Новый")
+        var g = ConfigStore.shared.settings.gestures.first ?? DrawGesture(name: L("Новый", "New"))
         render(GestureEditor(draft: g, isNew: false, onSave: { _ in }, onDelete: {})
                 .environmentObject(ConfigStore.shared).environmentObject(GestureEngine.shared),
                size: NSSize(width: 540, height: 640), to: url.appendingPathComponent("gesture-editor.png"))
 
         let convo = GrokConversation()
-        convo.title = "Объяснение"; convo.symbol = "questionmark.bubble"; convo.model = "grok-4.20-0309-non-reasoning"
-        convo.contextLabel = "Выделенный текст"; convo.contextText = "Segmentation fault (core dumped)"
-        convo.turns = [.init(question: nil, answer: "**Segmentation fault** — программа обратилась к памяти, к которой у неё нет доступа.\n\nЧастые причины:\n• разыменование `nil`/нулевого указателя\n• выход за границы массива\n• использование уже освобождённой памяти\n\nЗапустите программу под отладчиком (`lldb`) — он покажет строку, где произошёл сбой.")]
+        convo.title = L("Объяснение", "Explanation"); convo.symbol = "questionmark.bubble"; convo.model = "grok-4.20-0309-non-reasoning"
+        convo.contextLabel = L("Выделенный текст", "Selected text"); convo.contextText = "Segmentation fault (core dumped)"
+        convo.turns = [.init(question: nil, answer: L("**Segmentation fault** — программа обратилась к памяти, к которой у неё нет доступа.\n\nЧастые причины:\n• разыменование `nil`/нулевого указателя\n• выход за границы массива\n• использование уже освобождённой памяти\n\nЗапустите программу под отладчиком (`lldb`) — он покажет строку, где произошёл сбой.",
+                                                           "**Segmentation fault** means the program touched memory it isn’t allowed to access.\n\nCommon causes:\n• dereferencing a `nil` / null pointer\n• reading past the end of an array\n• using memory that was already freed\n\nRun it under a debugger (`lldb`) to see the exact line where it crashed.")
+        )]
         convo.canReplace = true
         render(GrokPanelView(model: convo), size: NSSize(width: 460, height: 420),
                to: url.appendingPathComponent("grok-panel.png"))
 
         let hud = HUDModel()
-        hud.symbol = "xmark.square"; hud.title = "Закрыть окно"; hud.visible = true
+        hud.symbol = "xmark.square"; hud.title = L("Закрыть окно", "Close window"); hud.visible = true
         render(HUDView(model: hud).padding(30), size: NSSize(width: 320, height: 200),
                to: url.appendingPathComponent("hud.png"))
 
@@ -198,7 +205,7 @@ enum Snapshot {
         demo.fingers = [c.last!]
         demo.zone = .drawing
         demo.modifierHeld = true
-        demo.caption = .init(trigger: "Рисунок «C»", title: "Открыть Claude", symbol: "macwindow", icon: nil, failed: false)
+        demo.caption = .init(trigger: L("Рисунок «C»", "Drawing “C”"), title: L("Открыть Claude", "Open Claude"), symbol: "macwindow", icon: nil, failed: false)
         render(DemoView(model: demo).background(Color.gray), size: NSSize(width: 380, height: 330),
                to: url.appendingPathComponent("demo.png"))
     }

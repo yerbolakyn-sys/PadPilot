@@ -111,9 +111,9 @@ enum ActionRunner {
 
     private static func quitFrontmostApp(hud: Bool) {
         guard let app = NSWorkspace.shared.frontmostApplication else { return }
-        let name = app.localizedName ?? "программу"
+        let name = app.localizedName ?? L("программу", "the app")
         if app.bundleIdentifier == "com.apple.finder" {
-            if hud { HUD.shared.show(symbol: "exclamationmark.circle", title: "Finder нельзя завершить") }
+            if hud { HUD.shared.show(symbol: "exclamationmark.circle", title: L("Finder нельзя завершить", "Finder can’t be quit")) }
             return
         }
         if app.processIdentifier == ProcessInfo.processInfo.processIdentifier {
@@ -121,7 +121,7 @@ enum ActionRunner {
             return
         }
         app.terminate()
-        if hud { HUD.shared.show(symbol: "power", title: "Завершить «\(name)»", icon: app.icon) }
+        if hud { HUD.shared.show(symbol: "power", title: L("Завершить «\(name)»", "Quit “\(name)”"), icon: app.icon) }
     }
 
     /// Mission Control: без аргумента — обзор, "1" — рабочий стол, "2" — окна программы.
@@ -193,7 +193,7 @@ enum KeyNames {
         13: "W", 14: "E", 15: "R", 16: "Y", 17: "T", 18: "1", 19: "2", 20: "3", 21: "4", 22: "6", 23: "5",
         24: "=", 25: "9", 26: "7", 27: "−", 28: "8", 29: "0", 30: "]", 31: "O", 32: "U", 33: "[", 34: "I",
         35: "P", 36: "↩", 37: "L", 38: "J", 39: "'", 40: "K", 41: ";", 42: "\\", 43: ",", 44: "/", 45: "N",
-        46: "M", 47: ".", 48: "⇥", 49: "Пробел", 50: "`", 51: "⌫", 53: "⎋", 117: "⌦",
+        46: "M", 47: ".", 48: "⇥", 49: L("Пробел", "Space"), 50: "`", 51: "⌫", 53: "⎋", 117: "⌦",
         122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7", 100: "F8", 101: "F9",
         109: "F10", 103: "F11", 111: "F12", 105: "F13", 107: "F14", 113: "F15",
         123: "←", 124: "→", 125: "↓", 126: "↑", 115: "↖", 119: "↘", 116: "⇞", 121: "⇟",
@@ -249,7 +249,7 @@ enum Brightness {
         let next = min(1, max(0, (value * steps).rounded() / steps + (up ? 1 : -1) / steps))
         _ = setter(id, next)
         if hud {
-            HUD.shared.show(symbol: next < 0.01 ? "sun.min" : "sun.max.fill", title: "Яркость", level: Double(next))
+            HUD.shared.show(symbol: next < 0.01 ? "sun.min" : "sun.max.fill", title: L("Яркость", "Brightness"), level: Double(next))
         }
     }
 }

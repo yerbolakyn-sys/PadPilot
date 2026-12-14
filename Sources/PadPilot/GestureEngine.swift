@@ -178,7 +178,7 @@ final class GestureEngine: ObservableObject {
                     edgeAnchor = startAlong
                     setPointerFrozen(true)
                     if !config.mode.isAbsolute {
-                        DemoOverlay.shared.caption("\(e.title) · скольжение", config.mode.title, symbol: config.mode.symbol)
+                        DemoOverlay.shared.caption(L("\(e.title) · скольжение", "\(e.title) · slide"), config.mode.title, symbol: config.mode.symbol)
                     }
                 } else if abs(perp) > edgeCancelPerp {
                     // Это обычное движение курсора от края — отпускаем его.
@@ -201,7 +201,7 @@ final class GestureEngine: ObservableObject {
                 lastLevel = level
                 if settings.showHUD { showLevelHUD(config.mode, level) }
                 if DemoOverlay.shared.isOn {
-                    DemoOverlay.shared.caption("\(e.title) · скольжение",
+                    DemoOverlay.shared.caption(L("\(e.title) · скольжение", "\(e.title) · slide"),
                                                "\(config.mode.title) \(Int((level * 100).rounded())) %",
                                                symbol: config.mode.symbol)
                 }
@@ -247,7 +247,7 @@ final class GestureEngine: ObservableObject {
                 suppressClicksUntil = now + 0.35
                 let action = settings.corners[c].tap
                 if !action.isNone {
-                    DemoOverlay.shared.caption("\(c.title) · касание", action: action)
+                    DemoOverlay.shared.caption(L("\(c.title) · касание", "\(c.title) · tap"), action: action)
                     tick(strong: true)
                     ActionRunner.run(action, origin: .corner)
                 }
@@ -294,7 +294,7 @@ final class GestureEngine: ObservableObject {
     private func fireHold(_ c: Corner) {
         guard phase == .corner(c), !holdFired else { return }
         holdFired = true
-        DemoOverlay.shared.caption("\(c.title) · удержание", action: settings.corners[c].hold)
+        DemoOverlay.shared.caption(L("\(c.title) · удержание", "\(c.title) · hold"), action: settings.corners[c].hold)
         tick(strong: true)
         ActionRunner.run(settings.corners[c].hold, origin: .corner)
     }
@@ -306,8 +306,8 @@ final class GestureEngine: ObservableObject {
         guard let match = Recognizer.bestMatch(stroke, candidates: gestures.map(\.templates)),
               match.score >= settings.recognitionThreshold
         else {
-            lastRecognition = "Не распознано"
-            DemoOverlay.shared.caption("Рисунок", "Не распознан", symbol: "questionmark.circle", failed: true)
+            lastRecognition = L("Не распознано", "Not recognized")
+            DemoOverlay.shared.caption(L("Рисунок", "Drawing"), L("Не распознан", "Not recognized"), symbol: "questionmark.circle", failed: true)
             DrawingOverlay.shared.finish(gesture: nil)
             return
         }
@@ -315,7 +315,7 @@ final class GestureEngine: ObservableObject {
         lastRecognition = "\(g.name) — \(Int(match.score * 100))%"
         tick(strong: true)
         DrawingOverlay.shared.finish(gesture: g)
-        DemoOverlay.shared.caption("Рисунок «\(g.name)»", action: g.action)
+        DemoOverlay.shared.caption(L("Рисунок «\(g.name)»", "Drawing “\(g.name)”"), action: g.action)
         ActionRunner.run(g.action, origin: .drawing, stroke: stroke)
     }
 
@@ -363,7 +363,7 @@ final class GestureEngine: ObservableObject {
         } else {
             symbol = level < 0.01 ? "sun.min" : level < 0.5 ? "sun.min.fill" : "sun.max.fill"
         }
-        HUD.shared.show(symbol: symbol, title: "\(mode == .volume ? "Громкость" : "Яркость") \(Int((level * 100).rounded())) %",
+        HUD.shared.show(symbol: symbol, title: "\(mode == .volume ? L("Громкость", "Volume") : L("Яркость", "Brightness")) \(Int((level * 100).rounded())) %",
                         level: level)
     }
 

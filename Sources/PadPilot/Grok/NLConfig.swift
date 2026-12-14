@@ -47,7 +47,7 @@ final class NLConfigurator: ObservableObject {
                 let parsed = try Self.parse(json, apps: apps)
                 summary = parsed.summary
                 proposals = parsed.proposals
-                if proposals.isEmpty { error = "Grok не нашёл, что изменить. Попробуйте сформулировать иначе." }
+                if proposals.isEmpty { error = L("Grok не нашёл, что изменить. Попробуйте сформулировать иначе.", "Grok found nothing to change. Try wording it differently.") }
             } catch {
                 self.error = error.localizedDescription
             }
@@ -62,7 +62,7 @@ final class NLConfigurator: ObservableObject {
         applied = true
         proposals = []
         request = ""
-        HUD.shared.show(symbol: "checkmark.circle.fill", title: "Настройки обновлены")
+        HUD.shared.show(symbol: "checkmark.circle.fill", title: L("Настройки обновлены", "Settings updated"))
     }
 
     func discard() {
@@ -112,38 +112,38 @@ final class NLConfigurator: ObservableObject {
         let shapes = ShapeLibrary.all.map { "\($0.id) (\($0.name))" }.joined(separator: ", ")
         let panes = SystemPane.all.map { "\($0.id.isEmpty ? "\"\"" : $0.id) — \($0.title)" }.joined(separator: "\n")
         return """
-        Ты настраиваешь PadPilot — программу жестов тачпада macOS. Преобразуй просьбу пользователя в список изменений по JSON‑схеме.
+        You configure PadPilot, a macOS trackpad gesture app. Turn the user's request into a list of changes that follows the JSON schema.
 
-        Цели:
-        - corner: угол тачпада (corner: topLeft/topRight/bottomLeft/bottomRight), trigger: tap (касание) или hold (удержание). Поле action — что делать.
-        - edge: край тачпада (edge: left/right/top/bottom), edge_mode — режим скольжения вдоль края.
-        - gesture: нарисованная фигура (shape — id из библиотеки), gesture_name — короткое название, action — действие. action "none" для gesture означает удалить жест.
-        Неиспользуемые поля заполняй значением "none" (для строк — пустой строкой, edge_mode — "none").
+        Targets:
+        - corner: a trackpad corner (corner: topLeft/topRight/bottomLeft/bottomRight), trigger: tap or hold. The action field says what to do.
+        - edge: a trackpad edge (edge: left/right/top/bottom), edge_mode is what sliding along that edge does.
+        - gesture: a drawn shape (shape is an id from the library), gesture_name is a short name, action is what to do. action "none" on a gesture means delete that gesture.
+        Fill unused fields with "none" (empty string for free-text fields, "none" for edge_mode).
 
-        Действия (action):
+        Actions (action):
         \(kinds)
 
-        Поле value:
-        - openApp — точное имя программы из списка установленных.
-        - openSettings — id раздела из списка ниже.
-        - openURL — ссылка; runShortcut — имя быстрой команды; shellCommand — команда zsh.
-        - grokPrompt — инструкция для Grok (например «сделай текст вежливее»).
-        - для остальных — пустая строка.
+        The value field:
+        - openApp: the exact app name from the list of installed apps.
+        - openSettings: a pane id from the list below.
+        - openURL: a URL; runShortcut: a Shortcuts name; shellCommand: a zsh command.
+        - grokPrompt: an instruction for Grok (for example "make the text more polite").
+        - empty string for everything else.
 
-        Режимы краёв (edge_mode):
+        Edge modes (edge_mode):
         \(modes)
 
-        Фигуры: \(shapes)
+        Shapes: \(shapes)
 
-        Разделы настроек:
+        Settings panes:
         \(panes)
 
-        Установленные программы: \(appNames.joined(separator: ", "))
+        Installed apps: \(appNames.joined(separator: ", "))
 
-        Текущие настройки:
+        Current settings:
         \(describe(settings))
 
-        Меняй только то, о чём просят. Если фигура уже занята другим жестом и пользователь не просил её заменить — выбери свободную. summary — одно предложение по‑русски о том, что будет сделано.
+        Only change what the user asks for. If a shape is already used by another gesture and the user did not ask to replace it, pick a free one. summary is one sentence in \(L("Russian", "English")) describing what will change.
         """
     }
 
@@ -183,13 +183,13 @@ final class NLConfigurator: ObservableObject {
             if let path = resolveApp(str("value"), apps: apps) {
                 action.value = path
             } else {
-                problem = "Программа «\(str("value"))» не найдена"
+                problem = L("Программа «\(str("value"))» не найдена", "App “\(str("value"))” not found")
             }
         case .openSettings:
             action.value = SystemPane.find(str("value"))?.id ?? ""
         case .openURL, .runShortcut, .shellCommand, .grokPrompt:
             action.value = str("value")
-            if action.value.isEmpty { problem = "Не указан параметр" }
+            if action.value.isEmpty { problem = L("Не указан параметр", "Missing parameter") }
         default:
             break
         }
@@ -200,7 +200,7 @@ final class NLConfigurator: ObservableObject {
             guard let corner = Corner(rawValue: str("corner")) else { return nil }
             let hold = str("trigger") == "hold"
             return ConfigProposal(
-                target: "\(corner.title) · \(hold ? "удержание" : "касание")",
+                target: "\(corner.title) · \(hold ? L("удержание", "hold") : L("касание", "tap"))",
                 detail: action.title, symbol: action.symbol, icon: icon, problem: problem
             ) { s in
                 if hold { s.corners[corner].hold = action } else { s.corners[corner].tap = action }
@@ -216,12 +216,12 @@ final class NLConfigurator: ObservableObject {
             guard let shape = ShapeLibrary.shape(str("shape")) else { return nil }
             let name = str("gesture_name").isEmpty ? shape.name : str("gesture_name")
             if kind == .none {
-                return ConfigProposal(target: "Жест «\(shape.name)»", detail: "Удалить", symbol: "trash", icon: nil,
+                return ConfigProposal(target: L("Жест «\(shape.name)»", "Gesture “\(shape.name)”"), detail: L("Удалить", "Delete"), symbol: "trash", icon: nil,
                                       problem: nil) { s in
                     s.gestures.removeAll { $0.builtin == shape.id }
                 }
             }
-            return ConfigProposal(target: "Рисунок «\(shape.name)» · \(name)", detail: action.title,
+            return ConfigProposal(target: L("Рисунок «\(shape.name)» · \(name)", "Drawing “\(shape.name)” · \(name)"), detail: action.title,
                                   symbol: action.symbol, icon: icon, problem: problem) { s in
                 if let i = s.gestures.firstIndex(where: { $0.builtin == shape.id }) {
                     s.gestures[i].action = action
